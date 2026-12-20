@@ -1,4 +1,4 @@
-"""Book Agent backend: the single object the UI talks to.
+"""Ujir backend: the single object the UI talks to.
 
 Every method is blocking and safe to call from a worker thread.
 

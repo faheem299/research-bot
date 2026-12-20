@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSettings, QTimer, QUrl
 import pymupdf
-from PyQt6.QtGui import QFont, QDesktopServices, QImage, QPixmap
+from PyQt6.QtGui import QFont, QDesktopServices, QImage, QPixmap, QIcon
 try:                                    # optional; must be imported before the QApplication exists
     from PyQt6.QtWebEngineWidgets import QWebEngineView
 except ImportError:                     # without it, "Open page" uses the system browser
@@ -65,7 +65,7 @@ class Message(QFrame):
         self.lay = QVBoxLayout(self)
         self.lay.setContentsMargins(0, 0, 0, 0)
         self.lay.setSpacing(8)
-        speaker = QLabel("You" if user else "Book Agent")
+        speaker = QLabel("You" if user else "Ujir")
         speaker.setObjectName("speaker")
         self.lay.addWidget(speaker)
         self.label = QLabel()
@@ -933,13 +933,17 @@ class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Book Agent")
+        self.setWindowTitle("Ujir")
         self.resize(1240, 800)
         self.setMinimumSize(1000, 640)
         self.setAcceptDrops(True)
 
         self.backend = Backend()
-        self.settings = QSettings("BookAgent", "App")
+        self.settings = QSettings("Ujir", "App")
+        if not self.settings.allKeys():  # carry settings over from the old name, Book Agent
+            legacy = QSettings("BookAgent", "App")
+            for k in legacy.allKeys():
+                self.settings.setValue(k, legacy.value(k))
         self.workers = set()
         self.busy = False              # ask / add / remove (one at a time)
         self.saving = 0                # paper downloads running
@@ -953,13 +957,13 @@ class MainWindow(QMainWindow):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
 
-        side = PaintedPanel(ASSETS / "sidebar-paint.jpg")
+        side = PaintedPanel(ASSETS / "sidebar-marble.jpg")
         side.setObjectName("sidebar")
         side.setFixedWidth(216)
         sl = QVBoxLayout(side)
         sl.setContentsMargins(12, 20, 12, 16)
         sl.setSpacing(4)
-        brand = QLabel("Book Agent")
+        brand = QLabel("Ujir")
         brand.setObjectName("brand")
         sl.addWidget(brand)
         sl.addSpacing(20)
@@ -1248,7 +1252,14 @@ class MainWindow(QMainWindow):
 
 
 if __name__ == "__main__":
+    if sys.stdout is None:  # started without a console (pythonw / desktop shortcut): keep errors in a log
+        from pathlib import Path
+        sys.stdout = sys.stderr = open(Path(__file__).with_name("data") / "app.log", "a", encoding="utf-8", buffering=1)
+    if sys.platform == "win32":  # own taskbar entry and icon, not Python's
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Ujir")
     app = QApplication(sys.argv)
+    app.setWindowIcon(QIcon(str(ASSETS / "ujir.ico")))
     load_fonts()
     app.setFont(QFont(FONT_BODY, 10))
     app.setStyleSheet(STYLE)

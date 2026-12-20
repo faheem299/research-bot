@@ -1,7 +1,8 @@
 # theme.py: look and feel of the whole app.
 #
-# Direction: a reading room at night, painted in cobalt. The sidebar carries a
-# brush-stroke painting; everything else is quiet deep blue with plain chat text.
+# Direction: a 90's comic read under moonlight. The sidebar carries an indigo
+# marble texture; everything else is quiet indigo with plain chat text. Titles,
+# buttons, tabs and all reading text are set in comic lettering (Bangers).
 # The signature is a hard, unblurred ink shadow (like a comic panel) that pops up
 # on hover with a little overshoot and presses flat on click.
 # One accent, a comic yellow, marks each page's primary action and the selection.
@@ -15,8 +16,9 @@ from PyQt6.QtWidgets import (QAbstractScrollArea, QApplication, QFrame, QGraphic
 # ======================= FONTS =======================
 ASSETS = Path(__file__).parent / "assets"
 FONT_DIR = Path(__file__).parent / "fonts"   # extra .ttf / .otf files are loaded from here
-FONT_BODY = "Fredoka"                        # rounded, bold and friendly (fonts/Fredoka.ttf, SIL OFL)
-FONT_HEAD = "Fredoka"                        # titles use the same family at a heavier weight
+FONT_BODY = "Bangers"                        # bold 90's comic lettering everywhere, one weight only (SIL OFL)
+FONT_HEAD = "Bangers"                        # titles: same family, larger
+# (fonts/ also holds Comic Neue, a calmer comic face: set FONT_BODY = "Comic Neue" for plainer reading text)
 FONT_MONO = "Consolas"                       # figures and meta
 
 
@@ -33,18 +35,18 @@ def load_fonts():
 
 # ======================= PALETTE =======================
 PALETTE = {
-    # deep cobalt ramp, sampled from the sidebar painting
-    "bg": "#0B1633",          # page
-    "bg2": "#08112A",         # side panel
-    "surface": "#112149",     # inputs, cards
-    "surface2": "#182C5E",    # hover, selection
-    "line": "rgba(222,232,255,0.08)",
-    "line2": "rgba(222,232,255,0.14)",
-    "line3": "rgba(222,232,255,0.30)",
+    # moonlit indigo ramp, sampled from the sidebar marble
+    "bg": "#10153A",          # page
+    "bg2": "#0C102E",         # side panel
+    "surface": "#171E4F",     # inputs, cards
+    "surface2": "#212A66",    # hover, selection
+    "line": "rgba(226,230,255,0.08)",
+    "line2": "rgba(226,230,255,0.15)",
+    "line3": "rgba(226,230,255,0.32)",
     # text roles
-    "text": "#ECF1FF",
-    "text2": "#A9BBE2",
-    "muted": "#7086B6",
+    "text": "#EFF1FF",
+    "text2": "#B4BBEE",
+    "muted": "#7C84C6",
     # one accent
     "accent": "#FFD23F",
     "accent_l": "#FFDD6B",
@@ -56,45 +58,47 @@ PALETTE = {
 }
 
 _STYLE = """
-QWidget { background:@bg; color:@text; font-family:@font_body; font-size:15px; }
+QWidget { background:@bg; color:@text; font-family:@font_body; font-size:17px; letter-spacing:0.5px; }
+/* Bangers has a single weight: keep it at 400 so Qt never fakes a bold */
 QLabel { background:transparent; }
 #sidebar { border-right:1px solid @line2; }
 #sidebar QLabel, #sidebar QPushButton { background:transparent; }
-#brand { font-family:@font_head; font-size:24px; font-weight:700; color:white; padding-left:12px; }
+#brand { font-family:@font_head; font-size:32px; font-weight:400; letter-spacing:1px; color:white; padding-left:12px; }
 #sidebar #muted { color:@text; }
-#h1 { font-family:@font_head; font-size:24px; font-weight:600; color:@text; }
-#h2 { font-family:@font_head; font-size:17px; font-weight:600; color:@text; }
-#muted { color:@text2; font-size:12px; }
+#h1 { font-family:@font_head; font-size:30px; font-weight:400; letter-spacing:1px; color:@text; }
+#h2 { font-family:@font_head; font-size:21px; font-weight:400; letter-spacing:1px; color:@text; }
+#muted { color:@text2; font-size:14px; }
 #topbar { background:@bg; border-bottom:1px solid @line; }
 #inputbar { background:@bg; border-top:1px solid @line; }
 #panel { background:@bg2; border-left:1px solid @line; }
 
 QPushButton { background:@surface; border:1px solid @line2; border-radius:8px;
-              padding:8px 16px; color:@text; font-weight:500; }
+              padding:8px 16px; color:@text; font-family:@font_head; font-size:17px;
+              font-weight:400; letter-spacing:1px; }
 QPushButton:hover { background:rgba(255,210,63,0.10); border-color:@accent; color:@accent; }
 QPushButton:pressed { background:@bg2; }
 QPushButton:focus { border-color:@accent; }
 QPushButton:disabled { color:@muted; background:transparent; border-color:@line; }
 
-QPushButton#primary { background:@accent; border:2px solid @ink; color:@ink; font-weight:600; }
+QPushButton#primary { background:@accent; border:2px solid @ink; color:@ink; }
 QPushButton#primary:hover { background:@accent_l; }
 QPushButton#primary:pressed { background:@accent_d; }
 QPushButton#primary:disabled { background:@surface; color:@muted; border-color:@line2; }
 
 QPushButton#navBtn { text-align:left; padding:8px 12px; border:none; border-radius:8px;
-                     color:@text; font-size:16px; font-weight:500; }
-QPushButton#navBtn:hover { background:rgba(2,5,15,0.45); color:white; }
-QPushButton#navBtn:checked { background:rgba(2,5,15,0.70); color:@accent; font-weight:600; }
+                     color:@text; font-size:21px; }
+QPushButton#navBtn:hover { background:rgba(6,8,30,0.50); color:white; }
+QPushButton#navBtn:checked { background:rgba(6,8,30,0.75); color:@accent; }
 
 QPushButton#refChip { text-align:left; background:transparent; border:1px solid @line2;
-                      border-radius:8px; padding:4px 12px; color:@text2; font-size:12px; font-weight:400; }
+                      border-radius:8px; padding:4px 12px; color:@text2; font-size:15px; }
 QPushButton#refChip:hover { color:@accent; border-color:@accent; background:rgba(255,210,63,0.08); }
 
 #card { background:@surface; border:1px solid @line2; border-radius:12px; }
 #card:hover { background:@surface2; border-color:@line3; }
-#cardTitle { font-family:@font_head; font-size:17px; font-weight:600; color:@text; }
+#cardTitle { font-family:@font_head; font-size:21px; letter-spacing:1px; color:@text; }
 #abstract { color:@text2; padding:4px 0; }
-#score { color:@text2; font-family:@font_mono; font-size:12px; padding-left:12px; }
+#score { color:@text2; font-size:15px; padding-left:12px; }
 
 QCheckBox { spacing:8px; background:transparent; }
 QCheckBox::indicator { width:14px; height:14px; border:1px solid @line3; border-radius:4px; background:@surface; }
@@ -103,10 +107,10 @@ QCheckBox::indicator:checked { background:@text; border:3px solid @surface; }
 
 /* chat: plain text with a speaker label; your question reads as a bold line */
 #userMsg, #aiMsg { background:transparent; border:none; }
-#speaker { font-size:12px; font-weight:600; color:@muted; }
+#speaker { font-family:@font_head; font-size:16px; letter-spacing:1px; color:@muted; }
 #aiMsg #speaker { color:@accent; }
-#userMsg #msgText { font-size:18px; font-weight:600; color:@text; }
-#aiMsg #msgText { font-size:15px; color:@text; }
+#userMsg #msgText { font-size:23px; letter-spacing:1px; color:@text; }
+#aiMsg #msgText { font-size:18px; color:@text; }
 
 QPlainTextEdit, QLineEdit, QSpinBox, QComboBox, QListWidget, QTextBrowser {
     background:@surface; border:1px solid @line2; border-radius:8px; padding:8px;
@@ -233,9 +237,9 @@ class PaintedPanel(QFrame):
                                      Qt.TransformationMode.SmoothTransformation)
             p.drawPixmap(r.x() - (scaled.width() - r.width()) // 2, 0, scaled)
         shade = QLinearGradient(0, 0, 0, r.height())
-        shade.setColorAt(0.0, QColor(2, 5, 15, 120))    # calm the bright strokes under the brand
-        shade.setColorAt(0.5, QColor(2, 5, 15, 60))
-        shade.setColorAt(1.0, QColor(2, 5, 15, 170))
+        shade.setColorAt(0.0, QColor(6, 8, 30, 150))    # calm the bright top under the brand
+        shade.setColorAt(0.5, QColor(6, 8, 30, 50))
+        shade.setColorAt(1.0, QColor(6, 8, 30, 150))
         p.fillRect(r, shade)
         super().paintEvent(e)
 

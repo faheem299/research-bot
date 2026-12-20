@@ -100,5 +100,21 @@
    "doi:10.1145/3608473",
    "title:istinymlsustainable"
   ]
+ },
+ "5cfbd7bba6ed5c60c5ba0bb0131278a1088519080787ffb25fe83f900de07fc1": {
+  "title": "Enhancing TinyML Security: Study of Adversarial Attack Transferability",
+  "author": "Parin Shah, Yuvaraj Govindarajulu, Pavan Kulkarni, Manojkumar Parmar",
+  "filename": "Enhancing TinyML Security Study of Adversarial Attack Transferability.pdf",
+  "path": "D:\\FAHEEM\\WORKS\\MIX PROJECTS\\agentic\\Bright Sunset\\data\\papers\\Enhancing TinyML Security Study of Adversarial Attack Transferability.pdf",
+  "pages": 9,
+  "chunks": 18,
+  "sections": 9,
+  "added": "2026-12-21 01:31",
+  "year": 2024,
+  "url": "https://arxiv.org/abs/2407.11599",
+  "keys": [
+   "arxiv:2407.11599",
+   "title:enhancingtinymlsecuritystudyofadversarialattacktransferability"
+  ]
  }
 }

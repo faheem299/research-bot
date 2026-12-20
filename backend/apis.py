@@ -28,7 +28,7 @@ import requests
 # =====================================================================
 #  Connection settings
 # =====================================================================
-HEADERS = {"User-Agent": "BookAgent/0.1 (personal research tool)"}
+HEADERS = {"User-Agent": "Ujir/0.1 (personal research tool)"}
 TIMEOUT = 25            # seconds, for search / listing calls
 PDF_TIMEOUT = 90        # seconds, for PDF downloads
 
