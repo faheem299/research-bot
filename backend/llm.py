@@ -15,6 +15,10 @@ _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _model = config.OLLAMA_MODEL
 
 
+class ModelMissing(RuntimeError):
+    """Ollama is running but doesn't have the requested model."""
+
+
 def set_model(name):
     """Use another Ollama model (the name from `ollama list`)."""
     global _model
@@ -28,6 +32,17 @@ def strip_thinking(text):
     return text.split("</think>")[-1].strip()
 
 
+def list_models():
+    """Names of the chat models Ollama has on this computer."""
+    try:
+        r = requests.get(config.OLLAMA_URL + "/api/tags", timeout=5)
+        r.raise_for_status()
+    except requests.RequestException:
+        raise RuntimeError("Ollama isn't running, so its other models can't be listed.") from None
+    return [m["name"] for m in r.json()["models"]
+            if "completion" in m.get("capabilities", ["completion"])]     # leaves out embedding models
+
+
 def _post(path, body, stream=False, read_timeout=300):
     try:
         r = requests.post(config.OLLAMA_URL + path, json=body, stream=stream,
@@ -36,9 +51,9 @@ def _post(path, body, stream=False, read_timeout=300):
         raise RuntimeError("Ollama isn't running.\nStart Ollama from the Start menu, then ask again.") from None
     if r.status_code == 404:
         r.close()
-        raise RuntimeError(f"Ollama doesn't have the model \"{_model}\".\n"
+        raise ModelMissing(f"Ollama doesn't have the model \"{body['model']}\".\n"
                            f"Check the name in Settings (see `ollama list`), or download it yourself:\n"
-                           f"ollama pull {_model}")
+                           f"ollama pull {body['model']}")
     if not r.ok:
         msg = r.text[:300]
         r.close()
@@ -46,13 +61,14 @@ def _post(path, body, stream=False, read_timeout=300):
     return r
 
 
-def generate(messages, max_new_tokens=config.MAX_NEW_TOKENS, on_text=None):
+def generate(messages, max_new_tokens=config.MAX_NEW_TOKENS, on_text=None, model=None):
     """Chat-style generation. messages = [{"role": ..., "content": ...}, ...].
 
     on_text, if given, is called with the answer so far each time it grows.
+    model is another Ollama model to use instead of the answer model.
     """
     body = {
-        "model": _model, "messages": messages, "stream": True,
+        "model": model or _model, "messages": messages, "stream": True,
         "keep_alive": config.OLLAMA_KEEP_ALIVE,
         "options": {"temperature": config.TEMPERATURE, "top_p": 0.9, "repeat_penalty": 1.05,
                     "num_predict": max_new_tokens, "num_ctx": config.NUM_CTX},

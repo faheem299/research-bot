@@ -392,11 +392,13 @@ class LibraryPage(QWidget):
 # =====================================================================
 #  Papers page
 # =====================================================================
-def _short_authors(authors):
+def _short_authors(authors, matched=None):
+    """First three authors, plus the one that was searched for if it isn't among them."""
     authors = [a for a in authors if a]
     if not authors:
         return "Unknown authors"
-    return ", ".join(authors[:3]) + (" et al." if len(authors) > 3 else "")
+    extra = f" … {matched}" if matched and matched not in authors[:3] else ""
+    return ", ".join(authors[:3]) + extra + (" et al." if len(authors) > 3 else "")
 
 
 class PdfViewer(QWidget):
@@ -633,7 +635,7 @@ class PaperCard(QFrame):
     def set_paper(self, paper):
         """Fill in everything that can change when another source finds the same paper."""
         self.paper = paper
-        bits = [_short_authors(paper["authors"])]
+        bits = [_short_authors(paper["authors"], paper.get("matched_author"))]
         if paper.get("year"):
             bits.append(str(paper["year"]))
         bits.append(" + ".join(SOURCES.get(s, s) for s in paper["sources"]))
@@ -684,7 +686,7 @@ class PaperCard(QFrame):
 
 
 class PapersPage(QWidget):
-    search_requested = pyqtSignal(str, list, int)
+    search_requested = pyqtSignal(str, str, list, int)     # topic, author, sources, limit
     trending_requested = pyqtSignal()
     save_requested = pyqtSignal(object)            # PaperCard
     pdf_requested = pyqtSignal(object)             # paper dict
@@ -706,6 +708,9 @@ class PapersPage(QWidget):
         title.setObjectName("h1")
         self.query = QLineEdit()
         self.query.setPlaceholderText("Search papers, e.g. retrieval augmented generation")
+        self.author = QLineEdit()
+        self.author.setPlaceholderText("Author, e.g. Yann LeCun")
+        self.author.setToolTip("Fill in the topic, the author, or both")
         self.search_btn = QPushButton("Search")
         self.search_btn.setObjectName("primary")
         self.search_btn.setFixedHeight(40)
@@ -713,7 +718,8 @@ class PapersPage(QWidget):
         self.trend_btn.setFixedHeight(40)
         r1.addWidget(title)
         r1.addSpacing(12)
-        r1.addWidget(self.query, 1)
+        r1.addWidget(self.query, 2)
+        r1.addWidget(self.author, 1)
         r1.addWidget(self.search_btn)
         r1.addWidget(self.trend_btn)
         bl.addLayout(r1)
@@ -754,17 +760,18 @@ class PapersPage(QWidget):
 
         self.search_btn.clicked.connect(self._search)
         self.query.returnPressed.connect(self._search)
+        self.author.returnPressed.connect(self._search)
         self.trend_btn.clicked.connect(self.trending_requested.emit)
 
     def _search(self):
-        q = self.query.text().strip()
+        q, author = self.query.text().strip(), self.author.text().strip()
         sources = [k for k, cb in self.checks.items() if cb.isChecked()]
-        if not q:
+        if not q and not author:
             return
         if not sources:
             self.status.setText("Turn on at least one source.")
             return
-        self.search_requested.emit(q, sources, self.limit.value())
+        self.search_requested.emit(q, author, sources, self.limit.value())
 
     def set_busy(self, busy, text=None):
         self.search_btn.setEnabled(not busy)
@@ -849,8 +856,9 @@ class SettingsPage(QWidget):
         form.setHorizontalSpacing(18)
 
         self.embed = QLineEdit(settings.value("embed_model", defaults["embed_model"]))
-        self.llm = QLineEdit(settings.value("llm_model", defaults["llm_model"]))
-        self.llm.setPlaceholderText("a name from `ollama list`")
+        self.llm = QComboBox()                       # filled by set_models when the page opens
+        self.llm.addItems(dict.fromkeys([settings.value("llm_model", defaults["llm_model"]),
+                                         defaults["llm_model"]]))
         self.rerank = QLineEdit(settings.value("rerank_model", defaults["rerank_model"]))
         self.use_rerank = QCheckBox("Rerank passages with the cross-encoder (better answers, slower)")
         self.use_rerank.setChecked(settings.value("use_reranker", True, type=bool))
@@ -885,8 +893,13 @@ class SettingsPage(QWidget):
         root.addStretch(1)
         save.clicked.connect(self._save)
         reset.clicked.connect(lambda: (self.embed.setText(defaults["embed_model"]),
-                                       self.llm.setText(defaults["llm_model"]),
+                                       self.llm.setCurrentText(defaults["llm_model"]),
                                        self.rerank.setText(defaults["rerank_model"])))
+
+    def set_models(self, names):
+        """Add the models Ollama has to the list; the selected one stays selected."""
+        have = {self.llm.itemText(i) for i in range(self.llm.count())}
+        self.llm.addItems([n for n in names if n not in have])
 
     def _with_browse(self, edit):
         w = QWidget()
@@ -906,7 +919,7 @@ class SettingsPage(QWidget):
     def values(self):
         return {
             "embed_model": self.embed.text().strip(),
-            "llm_model": self.llm.text().strip(),
+            "llm_model": self.llm.currentText(),
             "rerank_model": self.rerank.text().strip(),
             "use_reranker": self.use_rerank.isChecked(),
             "embed_device": self.device.currentText(),
@@ -999,6 +1012,7 @@ class MainWindow(QMainWindow):
         outer.addWidget(side)
         outer.addWidget(self.stack, 1)
         self.stack.currentChanged.connect(lambda i: fade_in(self.stack.widget(i), 220))
+        self.stack.currentChanged.connect(self._list_models)
 
         self.ask_page.ask_requested.connect(self.on_ask)
         self.lib_page.add_requested.connect(self.on_add)
@@ -1049,6 +1063,12 @@ class MainWindow(QMainWindow):
         else:
             text = "● Ready"
         self.status.setText(text)
+
+    # ---------- settings ----------
+    def _list_models(self, i):
+        """Opening Settings refreshes its list of Ollama models."""
+        if self.stack.widget(i) is self.set_page:
+            self.run(Worker(self.backend.llm_models), self.set_page.set_models, self.set_page.saved.setText)
 
     # ---------- helpers ----------
     def run(self, worker, on_done, on_fail):
@@ -1179,14 +1199,17 @@ class MainWindow(QMainWindow):
             text += "   ·   " + "   ".join(f"{SOURCES.get(s, s)} failed: {e}" for s, e in errors.items())
         self.pap_page.set_busy(not final, text)
 
-    def on_paper_search(self, query, sources, limit):
+    def on_paper_search(self, query, author, sources, limit):
         self.results_query = query                       # highlighted when a result's PDF is opened
         self.pap_page.set_busy(True, f"Searching {', '.join(SOURCES[s] for s in sources)}…")
         self.pap_page.clear()
-        w = Worker(self.backend.search_papers, (query, sources, limit), with_partial=True)
+        w = Worker(self.backend.search_papers, (query, sources, limit), {"author": author},
+                   with_partial=True)
         w.partial.connect(lambda r: self._show_papers(r, "so far, still searching…", True, final=False))
         names = ", ".join(SOURCES[s] for s in sources)
-        self.run(w, lambda r: self._show_papers(r, f"from {names}, best match first under each site", True),
+        by = f"by {author} " if author else ""
+        order = "best match" if query else "most cited"
+        self.run(w, lambda r: self._show_papers(r, f"{by}from {names}, {order} first under each site", True),
                  lambda e: self.pap_page.set_busy(False, f"Search failed: {e}"))
 
     def on_trending(self):

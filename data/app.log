@@ -46,3 +46,80 @@ Bangers-Regular.ttf -> ['Bangers']
 ComicNeue-Bold.ttf -> ['Comic Neue']
 ComicNeue-Regular.ttf -> ['Comic Neue']
 Fredoka.ttf -> ['Fredoka', 'Fredoka Light', 'Fredoka', 'Fredoka', 'Fredoka Medium', 'Fredoka', 'Fredoka SemiBold', 'Fredoka']
+Bangers-Regular.ttf -> ['Bangers']
+ComicNeue-Bold.ttf -> ['Comic Neue']
+ComicNeue-Regular.ttf -> ['Comic Neue']
+Fredoka.ttf -> ['Fredoka', 'Fredoka Light', 'Fredoka', 'Fredoka', 'Fredoka Medium', 'Fredoka', 'Fredoka SemiBold', 'Fredoka']
+W1222 12:26:20.152000 19404 lib\site-packages\torch\utils\_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1222 12:26:20.417000 19404 lib\site-packages\torch\utils\_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4062.96it/s]
+[1mBertModel LOAD REPORT[0m from: E:\NLP\AI_models\hugginface_model\models\bge-small-en-v1.5
+Key                     | Status     |  | 
+------------------------+------------+--+-
+embeddings.position_ids | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Bangers-Regular.ttf -> ['Bangers']
+ComicNeue-Bold.ttf -> ['Comic Neue']
+ComicNeue-Regular.ttf -> ['Comic Neue']
+Fredoka.ttf -> ['Fredoka', 'Fredoka Light', 'Fredoka', 'Fredoka', 'Fredoka Medium', 'Fredoka', 'Fredoka SemiBold', 'Fredoka']
+W1222 17:24:21.287000 5512 lib\site-packages\torch\utils\_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1222 17:24:21.545000 5512 lib\site-packages\torch\utils\_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6334.94it/s]
+[1mBertModel LOAD REPORT[0m from: E:\NLP\AI_models\hugginface_model\models\bge-small-en-v1.5
+Key                     | Status     |  | 
+------------------------+------------+--+-
+embeddings.position_ids | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights:   2%|▏         | 9/393 [00:00<00:33, 11.61it/s]Loading weights: 100%|██████████| 393/393 [00:00<00:00, 499.20it/s]
+Bangers-Regular.ttf -> ['Bangers']
+ComicNeue-Bold.ttf -> ['Comic Neue']
+ComicNeue-Regular.ttf -> ['Comic Neue']
+Fredoka.ttf -> ['Fredoka', 'Fredoka Light', 'Fredoka', 'Fredoka', 'Fredoka Medium', 'Fredoka', 'Fredoka SemiBold', 'Fredoka']
+W1222 17:59:23.584000 17004 lib\site-packages\torch\utils\_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1222 17:59:23.823000 17004 lib\site-packages\torch\utils\_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 12656.82it/s]
+[1mBertModel LOAD REPORT[0m from: E:\NLP\AI_models\hugginface_model\models\bge-small-en-v1.5
+Key                     | Status     |  | 
+------------------------+------------+--+-
+embeddings.position_ids | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights:   2%|▏         | 9/393 [00:01<01:24,  4.55it/s]Loading weights: 100%|██████████| 393/393 [00:01<00:00, 196.84it/s]
+Bangers-Regular.ttf -> ['Bangers']
+ComicNeue-Bold.ttf -> ['Comic Neue']
+ComicNeue-Regular.ttf -> ['Comic Neue']
+Fredoka.ttf -> ['Fredoka', 'Fredoka Light', 'Fredoka', 'Fredoka', 'Fredoka Medium', 'Fredoka', 'Fredoka SemiBold', 'Fredoka']
+W1222 19:20:54.444000 26240 lib\site-packages\torch\utils\_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1222 19:20:54.506000 26240 lib\site-packages\torch\utils\_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6462.77it/s]
+[1mBertModel LOAD REPORT[0m from: E:\NLP\AI_models\hugginface_model\models\bge-small-en-v1.5
+Key                     | Status     |  | 
+------------------------+------------+--+-
+embeddings.position_ids | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights:   2%|▏         | 9/393 [00:00<00:30, 12.54it/s]Loading weights: 100%|██████████| 393/393 [00:00<00:00, 532.92it/s]
+Bangers-Regular.ttf -> ['Bangers']
+ComicNeue-Bold.ttf -> ['Comic Neue']
+ComicNeue-Regular.ttf -> ['Comic Neue']
+Fredoka.ttf -> ['Fredoka', 'Fredoka Light', 'Fredoka', 'Fredoka', 'Fredoka Medium', 'Fredoka', 'Fredoka SemiBold', 'Fredoka']
+W1222 19:28:31.824000 10556 lib\site-packages\torch\utils\_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1222 19:28:31.887000 10556 lib\site-packages\torch\utils\_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4532.51it/s]
+[1mBertModel LOAD REPORT[0m from: E:\NLP\AI_models\hugginface_model\models\bge-small-en-v1.5
+Key                     | Status     |  | 
+------------------------+------------+--+-
+embeddings.position_ids | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Bangers-Regular.ttf -> ['Bangers']
+ComicNeue-Bold.ttf -> ['Comic Neue']
+ComicNeue-Regular.ttf -> ['Comic Neue']
+Fredoka.ttf -> ['Fredoka', 'Fredoka Light', 'Fredoka', 'Fredoka', 'Fredoka Medium', 'Fredoka', 'Fredoka SemiBold', 'Fredoka']

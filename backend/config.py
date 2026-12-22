@@ -17,10 +17,15 @@ EMBED_MODEL = str(MODELS_DIR / "bge-small-en-v1.5")        # newDawn ingest.py /
 RERANK_MODEL = str(MODELS_DIR / "bge-reranker-v2-m3")      # newDawn retrieve.py
 
 # ---------- answers: the local Ollama server (never downloads; you pull models yourself) ----------
-OLLAMA_URL = "http://localhost:11434"
+OLLAMA_URL = "http://127.0.0.1:11434"      # "localhost" tries IPv6 first: +2 s per call on Windows
 OLLAMA_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 OLLAMA_KEEP_ALIVE = "30m"      # how long Ollama keeps the model on the GPU after the last answer
 NUM_CTX = 8192                 # context window; 6 passages of 800 tokens + the prompt fit with room
+
+# Bangla answers: this Ollama model translates them. Until you pull it, OLLAMA_MODEL does it.
+# prompts.answer_to_bangla is written in TranslateGemma's own format; change both together.
+TRANSLATE_MODEL = "translategemma:4b"
+TRANSLATE_MAX_TOKENS = 3000    # Bangla takes about 3-4x the tokens of the same English text
 
 # True = never load a model: paper search ranks by keyword match, and saving a
 # paper only downloads its PDF (it isn't indexed or listed until this is False).

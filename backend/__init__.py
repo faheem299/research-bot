@@ -11,6 +11,7 @@ Where things live:
     rerank.py      relevance scores for (question, passage) pairs
     llm.py         text generation via the local Ollama server (localhost only)
     prompts.py     the prompts sent to the LLM
+    translate.py   Bangla question -> English, English answer -> Bangla
     pdf.py         PDF -> clean page texts + sections
     chunking.py    pages -> token-window chunks
     ingest.py      the add-a-PDF pipeline (pdf -> chunking -> embeddings -> store)
@@ -44,6 +45,10 @@ class Backend:
     def defaults():
         return {"embed_model": config.EMBED_MODEL, "llm_model": config.OLLAMA_MODEL,
                 "rerank_model": config.RERANK_MODEL}
+
+    @staticmethod
+    def llm_models():
+        return llm.list_models()
 
     def warm_up(self):
         """Load the embedding model ahead of its first use (search ranking, questions,
@@ -81,9 +86,9 @@ class Backend:
     def saved_keys(self):
         return {k for _, v in self.papers.items() for k in v.get("keys", [])}
 
-    def search_papers(self, query, sources=None, limit=10, on_partial=None):
+    def search_papers(self, query, sources=None, limit=10, on_partial=None, author=""):
         """(ranked papers, {source: error message}); on_partial gets the same pair as sources answer."""
-        return _papers.search(query, sources, limit, on_partial)
+        return _papers.search(query, sources, limit, on_partial, author)
 
     def trending_papers(self, limit=30):
         """(papers, {}) — same shape as search_papers."""

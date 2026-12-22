@@ -4,6 +4,7 @@ paper found by several sources, and rank by similarity to the query.
 All HTTP calls go through apis.py; this file never touches the network itself.
 """
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -121,10 +122,10 @@ _SEARCHERS = {
 }
 
 
-def search_source(source, query, limit):
+def search_source(source, query, limit, author=""):
     """Search one source. Raises ApiError if the source fails."""
     fetch, parse = _SEARCHERS[source]
-    return parse(fetch(query, limit))
+    return parse(fetch(query, limit, author))
 
 
 def trending(limit=30):
@@ -223,19 +224,44 @@ def rank(query, papers):
     return sorted(papers, key=lambda p: p["score"], reverse=True)
 
 
-def _merged_ranked(query, results):
+def _name_words(name):
+    folded = unicodedata.normalize("NFKD", name).lower()             # é -> e + accent, dropped here
+    return re.findall(r"\w+", "".join(c for c in folded if not unicodedata.combining(c)))
+
+
+def match_author(wanted, authors):
+    """The first of authors that is the wanted person, or None. Every wanted word must be in
+    the name; first names may be initials on either side ("Yann LeCun" = "Y. LeCun")."""
+    want = _name_words(wanted)
+    for name in authors:
+        have = _name_words(name)
+        if (any(len(w) > 1 and w in have for w in want)
+                and all(any(w == h or (1 in (len(w), len(h)) and w[0] == h[0]) for h in have)
+                        for w in want)):
+            return name
+    return None
+
+
+def _merged_ranked(query, results, author=""):
     # merge() edits papers in place; copies keep the raw results reusable for the next call
     papers = merge([{**p, "sources": list(p["sources"])} for p in results])
-    return rank(query, [p for p in papers if p["title"]])
+    papers = [p for p in papers if p["title"]]
+    if author:
+        for p in papers:
+            p["matched_author"] = match_author(author, p["authors"])
+        papers = [p for p in papers if p["matched_author"]]
+    if not query:                        # author only: no topic to score against
+        return sorted(papers, key=lambda p: p["citations"] or 0, reverse=True)
+    return rank(query, papers)
 
 
-def search(query, sources=None, limit=10, on_partial=None):
-    """Search several sources in parallel. Returns (ranked papers, {source: error message}).
+def search(query, sources=None, limit=10, on_partial=None, author=""):
+    """Search several sources in parallel by topic, author, or both. Returns (ranked papers, {source: error message}).
     on_partial, if given, gets the same pair after each source but the last one answers."""
     sources = [s for s in (sources or list(_SEARCHERS)) if s in _SEARCHERS]
     results, errors = [], {}
     with ThreadPoolExecutor(max_workers=len(sources) or 1) as ex:
-        futs = {ex.submit(search_source, s, query, limit): s for s in sources}
+        futs = {ex.submit(search_source, s, query, limit, author): s for s in sources}
         for n, f in enumerate(as_completed(futs), 1):
             s = futs[f]
             try:
@@ -245,8 +271,8 @@ def search(query, sources=None, limit=10, on_partial=None):
             except Exception as e:                       # unexpected response shape
                 errors[s] = f"bad response ({type(e).__name__}: {e})"
             if on_partial and n < len(sources):
-                on_partial((_merged_ranked(query, results), dict(errors)))
-    return _merged_ranked(query, results), errors
+                on_partial((_merged_ranked(query, results, author), dict(errors)))
+    return _merged_ranked(query, results, author), errors
 
 
 # =====================================================================

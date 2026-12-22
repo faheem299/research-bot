@@ -9,6 +9,7 @@ paper dicts happens in papers.py.
     ----------------  ----------------------------------------------  ------------------
     arXiv             export.arxiv.org/api/query                      search
     Semantic Scholar  api.semanticscholar.org/graph/v1/paper/search   search
+    Semantic Scholar  api.semanticscholar.org/graph/v1/author/search  search by author
     OpenAlex          api.openalex.org/works                          search
     Hugging Face      huggingface.co/api/papers/search                search
     Hugging Face      huggingface.co/api/daily_papers                 trending list
@@ -49,6 +50,7 @@ _arxiv_lock, _arxiv_last = threading.Lock(), 0.0
 # =====================================================================
 ARXIV_SEARCH = "https://export.arxiv.org/api/query"
 SEMANTIC_SCHOLAR_SEARCH = "https://api.semanticscholar.org/graph/v1/paper/search"
+SEMANTIC_SCHOLAR_AUTHORS = "https://api.semanticscholar.org/graph/v1/author/search"
 OPENALEX_WORKS = "https://api.openalex.org/works"
 HF_PAPERS_SEARCH = "https://huggingface.co/api/papers/search"
 HF_DAILY_PAPERS = "https://huggingface.co/api/daily_papers"
@@ -100,42 +102,72 @@ def _get(url, params=None, headers=None, timeout=TIMEOUT, key_hint=None):
 # =====================================================================
 #  Search APIs (one function per endpoint)
 # =====================================================================
-def fetch_arxiv(query, limit):
-    """arXiv search. Returns the Atom XML feed as text."""
+# Each takes a topic, an author name, or both; an empty string means "not given".
+def _plain(name):
+    """A name as bare words: quotes, commas and | mean something else in these APIs' queries."""
+    return " ".join(re.findall(r"\w+", name))
+
+
+def fetch_arxiv(query, limit, author=""):
+    """arXiv search. Returns the Atom XML feed as text. Author only: newest first."""
     # "all:a b c" only applies all: to the first word; require every word instead.
     words = re.findall(r"\w+", query)
-    q = " AND ".join(f"all:{w}" for w in words) or f"all:{query}"
+    terms = [f"all:{w}" for w in words] + ([f'au:"{_plain(author)}"'] if author else [])
+    q = " AND ".join(terms) or f"all:{query}"
     global _arxiv_last
     with _arxiv_lock:                    # arXiv's terms: at most one request every 3 seconds
         time.sleep(max(0.0, _arxiv_last + ARXIV_GAP - time.monotonic()))
         try:
             return _get(ARXIV_SEARCH, {"search_query": q, "start": 0,
-                                       "max_results": limit, "sortBy": "relevance"}).text
+                                       "max_results": limit,
+                                       "sortBy": "relevance" if query else "submittedDate"}).text
         finally:
             _arxiv_last = time.monotonic()
 
 
-def fetch_semantic_scholar(query, limit):
+def fetch_semantic_scholar(query, limit, author=""):
     """Semantic Scholar search. Returns a list of paper objects."""
     headers = {"x-api-key": SEMANTIC_SCHOLAR_API_KEY} if SEMANTIC_SCHOLAR_API_KEY else None
-    r = _get(SEMANTIC_SCHOLAR_SEARCH,
-             {"query": query, "limit": limit, "fields": SEMANTIC_SCHOLAR_FIELDS}, headers,
-             key_hint=None if SEMANTIC_SCHOLAR_API_KEY else "SEMANTIC_SCHOLAR_API_KEY")
-    return r.json().get("data") or []
+    key_hint = None if SEMANTIC_SCHOLAR_API_KEY else "SEMANTIC_SCHOLAR_API_KEY"
+    if not author:
+        r = _get(SEMANTIC_SCHOLAR_SEARCH,
+                 {"query": query, "limit": limit, "fields": SEMANTIC_SCHOLAR_FIELDS}, headers,
+                 key_hint=key_hint)
+        return r.json().get("data") or []
+
+    # Paper search can't filter by author, so take the author's papers and pick from those.
+    # shortcut: the 3 best-matching profiles, 500 papers each; page through them if a common name misses papers
+    fields = ",".join(f"papers.{f}" for f in SEMANTIC_SCHOLAR_FIELDS.split(","))
+    r = _get(SEMANTIC_SCHOLAR_AUTHORS, {"query": _plain(author), "limit": 3, "fields": fields},
+             headers, key_hint=key_hint)
+    papers = {p["paperId"]: p for a in r.json().get("data") or [] for p in a.get("papers") or []}
+    words = set(re.findall(r"\w+", query.lower()))
+
+    def hits(p):
+        return len(words & set(re.findall(r"\w+", f"{p.get('title')} {p.get('abstract')}".lower())))
+
+    found = [p for p in papers.values() if not words or hits(p)]
+    return sorted(found, key=lambda p: (hits(p), p.get("citationCount") or 0), reverse=True)[:limit]
 
 
-def fetch_openalex(query, limit):
-    """OpenAlex search. Returns a list of work objects."""
-    params = {"search": query, "per_page": limit}
+def fetch_openalex(query, limit, author=""):
+    """OpenAlex search. Returns a list of work objects. Author only: most cited first."""
+    params = {"per_page": limit}
+    if query:
+        params["search"] = query
+    else:
+        params["sort"] = "cited_by_count:desc"
+    if author:
+        params["filter"] = f"raw_author_name.search:{_plain(author)}"
     if OPENALEX_API_KEY:
         params["api_key"] = OPENALEX_API_KEY
     r = _get(OPENALEX_WORKS, params, key_hint=None if OPENALEX_API_KEY else "OPENALEX_API_KEY")
     return r.json().get("results") or []
 
 
-def fetch_huggingface(query, limit):
-    """Hugging Face paper search. Returns a list of items, each with a "paper" object."""
-    return (_get(HF_PAPERS_SEARCH, {"q": query, "limit": limit}).json() or [])[:limit]
+def fetch_huggingface(query, limit, author=""):
+    """Hugging Face paper search (its text search covers author names too). Returns a list of items, each with a "paper" object."""
+    return (_get(HF_PAPERS_SEARCH, {"q": f"{query} {author}".strip(), "limit": limit}).json() or [])[:limit]
 
 
 def fetch_hf_daily(limit=30):

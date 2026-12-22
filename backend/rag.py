@@ -1,7 +1,7 @@
 """Answer a question from the library: retrieve -> rerank -> generate -> collect citations."""
 import re
 
-from . import config, embeddings, llm, prompts, rerank, store
+from . import config, embeddings, llm, prompts, rerank, store, translate
 
 SCOPES = {
     "books": [config.BOOKS_COLLECTION],
@@ -13,6 +13,12 @@ _EMPTY = {
     "papers": "Your saved papers have nothing to search yet. Add some first.",
     "both": "Your library is empty. Add books or save papers first.",
 }
+_EMPTY_BN = {
+    "books": "আপনার বইগুলোতে খোঁজার মতো কিছু নেই। আগে বই যোগ করুন।",
+    "papers": "আপনার সংরক্ষিত পেপারগুলোতে খোঁজার মতো কিছু নেই। আগে পেপার যোগ করুন।",
+    "both": "আপনার লাইব্রেরি খালি। আগে বই যোগ করুন বা পেপার সংরক্ষণ করুন।",
+}
+_NOT_FOUND_BN = "আপনার লাইব্রেরিতে এর উত্তর পাওয়া যায়নি।"
 
 
 def _scope(scope):
@@ -60,20 +66,45 @@ def cited_numbers(answer, n_passages):
                    for n in re.findall(r"\d+", grp) if 1 <= int(n) <= n_passages})
 
 
+def _in_bangla(answer, n_passages, notes, on_text):
+    """The answer in Bangla, or the English one with a note if the translation can't be trusted."""
+    if answer.strip(' "') == prompts.NOT_FOUND:
+        return _NOT_FOUND_BN
+    if on_text:
+        on_text("_বাংলায় অনুবাদ করা হচ্ছে…_")
+    try:
+        text, warning = translate.to_bangla(answer, on_text)
+    except Exception as e:                  # the English answer is already done: don't lose it
+        notes.append(f"Couldn't translate to Bangla, showing English ({e}).")
+        return answer
+    if not text or cited_numbers(text, n_passages) != cited_numbers(answer, n_passages):
+        notes.append("The Bangla translation lost some citations, showing English.")
+        text = answer
+    if warning:
+        notes.append(warning)
+    return text
+
+
 def ask(question, scope="books", doc_id=None, top_k=6, notes=None, on_text=None):
     """Returns {"answer", "refs": [{"n", "label", "text", "kind"}], "notes"}.
 
     notes is a list of pending warnings; they are included in the result and cleared.
     on_text gets the answer so far while it is being written.
+    A Bangla question is searched and answered in English, then the answer is translated.
     """
     scope = _scope(scope)
     notes = notes if notes is not None else []
+    bangla = translate.is_bangla(question)
+    if bangla:
+        question = translate.to_english(question)
     hits = retrieve(question, scope, doc_id, top_k, notes)
     if not hits:
-        return {"answer": _EMPTY[scope], "refs": []}
+        return {"answer": (_EMPTY_BN if bangla else _EMPTY)[scope], "refs": []}
 
     answer = llm.generate(prompts.build_messages(question, [(label(p), p["text"]) for p in hits]),
-                          on_text=on_text)
+                          on_text=None if bangla else on_text)      # don't show the English draft
+    if bangla and answer:
+        answer = _in_bangla(answer, len(hits), notes, on_text)
 
     shown = cited_numbers(answer, len(hits)) or list(range(1, len(hits) + 1))
     refs = [{"n": n, "label": label(hits[n - 1]), "text": hits[n - 1]["text"],
