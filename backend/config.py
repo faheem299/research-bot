@@ -20,7 +20,7 @@ RERANK_MODEL = str(MODELS_DIR / "bge-reranker-v2-m3")      # newDawn retrieve.py
 OLLAMA_URL = "http://127.0.0.1:11434"      # "localhost" tries IPv6 first: +2 s per call on Windows
 OLLAMA_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 OLLAMA_KEEP_ALIVE = "30m"      # how long Ollama keeps the model on the GPU after the last answer
-NUM_CTX = 8192                 # context window; 6 passages of 800 tokens + the prompt fit with room
+NUM_CTX = 8192                 # context window; 10 passages of 400 tokens + the prompt fit with room
 
 # Bangla answers: this Ollama model translates them. Until you pull it, OLLAMA_MODEL does it.
 # prompts.answer_to_bangla is written in TranslateGemma's own format; change both together.
@@ -43,8 +43,10 @@ BOOKS_COLLECTION = "books"
 PAPERS_COLLECTION = "papers"
 
 # ---------- chunking ----------
-CHUNK_TOKENS = 800
-OVERLAP_TOKENS = 100
+# The embedder and the reranker read at most 512 tokens; longer chunks are cut off unseen.
+# After changing these, books and papers must be removed and added again.
+CHUNK_TOKENS = 400
+OVERLAP_TOKENS = 60
 MIN_CHUNK_TOKENS = 40
 
 # ---------- generation ----------

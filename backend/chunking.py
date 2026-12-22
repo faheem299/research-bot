@@ -1,4 +1,4 @@
-"""Cut page texts into overlapping ~800-token chunks that never cross a section."""
+"""Cut page texts into overlapping ~400-token chunks that never cross a section."""
 import tiktoken
 
 from . import config
@@ -40,4 +40,5 @@ def make_chunks(pages, sections):
             })
             if start + config.CHUNK_TOKENS >= len(toks):
                 break
-    return [c for c in chunks if c["text"]]
+    # a title page holds only its section's name: it matches searches but answers nothing
+    return [c for c in chunks if c["text"] not in c["section"]]

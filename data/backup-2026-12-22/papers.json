@@ -1,0 +1,120 @@
+{
+ "cc30289b94a5f71cc6afd40de97436b3bec0b0ed1081155aacaf764b8b537007": {
+  "title": "On-device Online Learning and Semantic Management of TinyML Systems",
+  "author": "Haoyu Ren, Xue Li, Darko Anicic, Thomas A. Runkler",
+  "filename": "On-device Online Learning and Semantic Management of TinyML Systems.pdf",
+  "path": "D:\\FAHEEM\\WORKS\\MIX PROJECTS\\agentic\\Bright Sunset\\data\\papers\\On-device Online Learning and Semantic Management of TinyML Systems.pdf",
+  "pages": 32,
+  "chunks": 42,
+  "sections": 14,
+  "added": "2026-12-18 19:32",
+  "year": 2024,
+  "url": "https://huggingface.co/papers/2405.07601",
+  "keys": [
+   "arxiv:2405.07601",
+   "title:ondeviceonlinelearningandsemanticmanagementoftinymlsystems"
+  ]
+ },
+ "2807cf5df381e25744860f096810bb2718da7f5f3cb7f9242fe3f7b2d70acc5f": {
+  "title": "TinyML NLP Scheme for Semantic Wireless Sentiment Classification with Privacy Preservation",
+  "author": "Ahmed Y. Radwan, Mohammad Shehab, Mohamed-Slim Alouini",
+  "filename": "TinyML NLP Scheme for Semantic Wireless Sentiment Classification with Privacy Preservation.pdf",
+  "path": "D:\\FAHEEM\\WORKS\\MIX PROJECTS\\agentic\\Bright Sunset\\data\\papers\\TinyML NLP Scheme for Semantic Wireless Sentiment Classification with Privacy Preservation.pdf",
+  "pages": 6,
+  "chunks": 12,
+  "sections": 6,
+  "added": "2026-12-18 19:32",
+  "year": 2024,
+  "url": "https://huggingface.co/papers/2411.06291",
+  "keys": [
+   "arxiv:2411.06291",
+   "title:tinymlnlpschemeforsemanticwirelesssentimentclassificationwithprivacypreservation"
+  ]
+ },
+ "33e3afa07599442b6b922a477e2f053f2f56d58a219e6986f9ae107d7de19830": {
+  "title": "A review of TinyML",
+  "author": "Harsha Yelchuri, Rashmi R",
+  "filename": "A review of TinyML.pdf",
+  "path": "D:\\FAHEEM\\WORKS\\MIX PROJECTS\\agentic\\Bright Sunset\\data\\papers\\A review of TinyML.pdf",
+  "pages": 4,
+  "chunks": 6,
+  "sections": 0,
+  "added": "2026-12-18 19:33",
+  "year": 2022,
+  "url": "https://arxiv.org/abs/2211.04448",
+  "keys": [
+   "arxiv:2211.04448",
+   "title:areviewoftinyml"
+  ]
+ },
+ "003e45b149d4448d80b5d824d4a1552eab27262f25087e2c0c181f1ef1dabe97": {
+  "title": "TinyML for Ubiquitous Edge AI",
+  "author": "Stanislava Soro",
+  "filename": "TinyML for Ubiquitous Edge AI.pdf",
+  "path": "D:\\FAHEEM\\WORKS\\MIX PROJECTS\\agentic\\Bright Sunset\\data\\papers\\TinyML for Ubiquitous Edge AI.pdf",
+  "pages": 26,
+  "chunks": 15,
+  "sections": 0,
+  "added": "2026-12-18 19:33",
+  "year": 2021,
+  "doi": "10.48550/arxiv.2102.01255",
+  "url": "http://arxiv.org/abs/2102.01255",
+  "keys": [
+   "arxiv:2102.01255",
+   "doi:10.48550/arxiv.2102.01255",
+   "title:tinymlforubiquitousedgeai"
+  ]
+ },
+ "bc1785fad53084ec06cdbfe586fbc869f6a62307aa03ff83589b190d57b34698": {
+  "title": "TinyML: Tools, applications, challenges, and future research directions",
+  "author": "Rakhee Kallimani, Krishna Pai, Prasoon Raghuwanshi, Sridhar Iyer, Onel L. Alcaraz López",
+  "filename": "TinyML Tools applications challenges and future research directions.pdf",
+  "path": "D:\\FAHEEM\\WORKS\\MIX PROJECTS\\agentic\\Bright Sunset\\data\\papers\\TinyML Tools applications challenges and future research directions.pdf",
+  "pages": 12,
+  "chunks": 28,
+  "sections": 8,
+  "added": "2026-12-18 19:33",
+  "year": 2023,
+  "doi": "10.1007/s11042-023-16740-9",
+  "url": "http://arxiv.org/abs/2303.13569",
+  "keys": [
+   "arxiv:2303.13569",
+   "doi:10.1007/s11042-023-16740-9",
+   "title:tinymltoolsapplicationschallengesandfutureresearchdirections"
+  ]
+ },
+ "d77f356278561fbe5378a1d6fcf4e13d1c0a865ae5c7918dbcaa17278d4eaac9": {
+  "title": "Is TinyML Sustainable?",
+  "author": "Shvetank Prakash, Matthew P. Stewart, Colby R. Banbury, Mark Mazumder, Pete Warden, Brian Plancher, Vijay Janapa Reddi",
+  "filename": "Is TinyML Sustainable.pdf",
+  "path": "D:\\FAHEEM\\WORKS\\MIX PROJECTS\\agentic\\Bright Sunset\\data\\papers\\Is TinyML Sustainable.pdf",
+  "pages": 10,
+  "chunks": 19,
+  "sections": 0,
+  "added": "2026-12-18 19:34",
+  "year": 2023,
+  "doi": "10.1145/3608473",
+  "url": "https://doi.org/10.1145/3608473",
+  "keys": [
+   "arxiv:2301.11899",
+   "doi:10.1145/3608473",
+   "title:istinymlsustainable"
+  ]
+ },
+ "5cfbd7bba6ed5c60c5ba0bb0131278a1088519080787ffb25fe83f900de07fc1": {
+  "title": "Enhancing TinyML Security: Study of Adversarial Attack Transferability",
+  "author": "Parin Shah, Yuvaraj Govindarajulu, Pavan Kulkarni, Manojkumar Parmar",
+  "filename": "Enhancing TinyML Security Study of Adversarial Attack Transferability.pdf",
+  "path": "D:\\FAHEEM\\WORKS\\MIX PROJECTS\\agentic\\Bright Sunset\\data\\papers\\Enhancing TinyML Security Study of Adversarial Attack Transferability.pdf",
+  "pages": 9,
+  "chunks": 18,
+  "sections": 9,
+  "added": "2026-12-21 01:31",
+  "year": 2024,
+  "url": "https://arxiv.org/abs/2407.11599",
+  "keys": [
+   "arxiv:2407.11599",
+   "title:enhancingtinymlsecuritystudyofadversarialattacktransferability"
+  ]
+ }
+}
